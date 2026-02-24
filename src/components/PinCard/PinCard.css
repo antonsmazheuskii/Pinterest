@@ -1,0 +1,89 @@
+.pin-card {
+   margin-left: 100px;
+   display: flex;
+   flex-direction: column;
+   gap: 8px;
+   width: 236px;
+   align-items: flex-start;
+}
+
+.img-pin {
+   border-radius: 16px;
+   object-fit: cover;
+   width: 100%;
+   display: block;
+}
+
+
+.description-text {
+   font-family: 'Montserrat', sans-serif;
+   font-size: 14px;
+   line-height: 1.2;
+   font-weight: 500;
+   color: #111;
+   letter-spacing: -0.2px;
+   max-height: 17px;
+   overflow: hidden;
+   transition: max-height 0.3s ease;
+
+}
+
+.description-text.expanded {
+   max-height: 500px;
+}
+
+.pin-info {
+   display: flex;
+   width: 100%;
+
+}
+
+.pin-text {
+   display: flex;
+   flex-direction: column;
+   gap: 3px;
+}
+
+.avatar-img {
+   width: 32px;
+   height: 32px;
+   border-radius: 50%;
+   object-fit: cover;
+   margin-right: 8px;
+}
+
+.author-text {
+   font-family: 'Montserrat', sans-serif;
+   font-size: 13px;
+   color: #3f3c3c;
+   font-weight: 600;
+   line-height: 1;
+   letter-spacing: -0.2px
+}
+
+.hashtags-pin {
+   display: flex;
+   gap: 5px;
+}
+
+.hashtag {
+   border-radius: 20px;
+   padding: 3px;
+   background-color: #ffecef;
+   color: #e60023;
+   font-family: 'Montserrat', sans-serif;
+   font-size: 12px;
+   line-height: 1.2;
+   font-weight: 400;
+   letter-spacing: -0.2px;
+}
+
+.more-btn {
+   font-family: 'Montserrat', sans-serif;
+   font-size: 12px;
+   font-weight: 400;
+   color: #a9a5a5;
+   letter-spacing: -0.2px;
+   margin-top: auto;
+
+}
