@@ -96,3 +96,35 @@
    margin-top: auto;
 
 }
+
+@media(max-width:1200px) {
+   #app {
+      column-count: 4;
+      max-width: 1004px;
+   }
+
+}
+
+@media(max-width:1024px) {
+   #app {
+      column-count: 3;
+      max-width: 748px;
+   }
+
+}
+
+@media(max-width:768px) {
+   #app {
+      column-count: 2;
+      max-width: 512px;
+   }
+
+}
+
+@media(max-width:532px) {
+   #app {
+      column-count: 1;
+      max-width: 236px;
+   }
+
+}
