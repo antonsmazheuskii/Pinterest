@@ -3,7 +3,6 @@
 class Store {
   constructor() {
     this.state = {
-      // Данные с сервера
       allPins: [],
       boards: [],
 
