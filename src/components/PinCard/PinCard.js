@@ -1,10 +1,4 @@
 
-import { store } from '../../modules/state/store.js';
-const app = document.getElementById('app');
-let currentPage = 1;
-let isLoading = false;
-let hasMore = true;
-
 function createDomElement(parameters) {
    const { tagName, atributes = {}, textContent = '' } = parameters;
    const element = document.createElement(tagName);

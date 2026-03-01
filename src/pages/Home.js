@@ -1,6 +1,6 @@
 import { store } from '../modules/state/store.js';
 import { getPins } from '../modules/api/api.js';
-import { PinCard } from '../components/PinCard.js';
+import { PinCard } from '../components/PinCard/PinCard.js';
 export class HomePage {
    constructor(container) {
       this.container = container;
@@ -9,7 +9,7 @@ export class HomePage {
       this.hasMore = true;
       // Подписка на изменения store(рендерим  filteredPins)
       store.subscribe((state) => {
-         this.renderPins(state.filteredPins);
+         this.renderPins(state.filteredPins, false); // очищаем и рисуем только актуальные
       });
       // Начальная загрузка первой страницы
       this.loadPins();
@@ -28,10 +28,10 @@ export class HomePage {
       });
 
       // Intersection Observer для бесконечного скролла
-      const sentinel = document.querySelector('#end-of-feed');
+      const sentinel = this.container.querySelector('#end-of-feed');
       const observer = new IntersectionObserver((entries) => {
          entries.forEach(entry => {
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting && !this.isLoading) {
                this.loadPins();
             }
          });
@@ -43,16 +43,16 @@ export class HomePage {
 
    }
    async loadPins() {
-      if (this.isLoading || !this.hasMore || !store.state.hasMorePins) return;
+      if (this.isLoading || !this.hasMore) return;
 
       this.isLoading = true;
       try {
          const pins = await getPins(this.currentPage, 20);
+
          this.hasMore = pins.length === 20;
 
          // Добавляем новые пины в store
          store.addMorePins(pins, this.hasMore);
-         this.renderPins(store.getFilteredPins(), true); // append=true, чтобы добавлять новые пины
 
          this.currentPage++;
       } catch (error) {
@@ -62,7 +62,7 @@ export class HomePage {
       }
    }
    renderPins(pins, append = false) {
-      const sentinel = document.getElementById('end-of-feed');
+      const sentinel = this.container.querySelector('#end-of-feed');
 
       // Очищаем старые карточки
       if (!append) {
