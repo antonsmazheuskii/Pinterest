@@ -6,6 +6,10 @@
    padding: 25px;
 }
 
+#end-of-feed {
+   height: 20px;
+}
+
 .pin-card {
    display: flex;
    flex-direction: column;
@@ -131,11 +135,13 @@
    max-height: 17px;
    overflow: hidden;
    transition: max-height 0.3s ease;
+   text-align: justify;
 
 }
 
 .description-text.expanded {
    max-height: 500px;
+
 }
 
 .pin-info {
@@ -191,7 +197,6 @@
    color: #a9a5a5;
    letter-spacing: -0.2px;
    margin-top: auto;
-
 }
 
 @media(max-width:1200px) {
