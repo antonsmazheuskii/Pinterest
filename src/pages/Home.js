@@ -2,8 +2,8 @@ import { store } from '../modules/state/store.js';
 import { getPins } from '../modules/api/api.js';
 import { PinCard } from '../components/PinCard/PinCard.js';
 export class HomePage {
-   constructor(container) {
-      this.container = container;
+   constructor() {
+      this.container = document.getElementById('pins-container');
       this.currentPage = 1;
       this.isLoading = false;
       this.hasMore = true;

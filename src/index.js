@@ -1,42 +1,46 @@
-import './styles/reset.css';
-import './styles/variables.css';
-import './styles/base.css';
-
 import { store } from './modules/state/store.js';
 import { getPins, getBoards } from './modules/api/api.js';
-import { storage } from './modules/storage/storage.js'; // Dev2
-import { HomePage } from './pages/Home.js'; // Dev1
+import { storage } from './modules/state/storage.js';
+import { HomePage } from './pages/Home.js';
+import { Header } from './components/PinCard/header/Header.js';
 
 async function initApp() {
-   //Восстанавливаем данные из localStorage (Dev2)
-   //const hiddenPins = storage.getHiddenPins();
-   //const currentBoardId = storage.getCurrentBoard();
 
-   //store.setState({ 
-   //   hiddenPinIds: hiddenPins, 
-   //   currentBoardId 
-   // });
+  // Восстанавливаем данные из localStorage
+  const hiddenPins = storage.getHiddenPins();
+  const currentBoardId = storage.getCurrentBoard();
 
-   //Загружаем данные с сервера
-   try {
-      store.setState({ isLoading: true });
+  store.setState({
+    hiddenPinIds: hiddenPins,
+    currentBoardId
+  });
 
-      const [pins, boards] = await Promise.all([
-         getPins(1, 20),
-         getBoards()
-      ]);
+  try {
+    store.setState({ isLoading: true });
 
-      store.setPinsFromServer(pins, pins.length === 20);
-      store.setState({ boards });
+    const [pins, boards] = await Promise.all([
+      getPins(1, 20),
+      getBoards()
+    ]);
 
-      console.log('Данные загружены:', { pins: pins.length, boards: boards.length });
-   } catch (error) {
-      console.error('Ошибка загрузки данных:', error);
-   }
+    store.setPinsFromServer(pins, pins.length === 20);
+    store.setState({ boards });
 
-   //Рендерим главную страницу
-   const app = document.getElementById('app');
-   new HomePage(app); // Dev1
+    console.log('Данные загружены:', { pins: pins.length, boards: boards.length });
+  } catch (error) {
+    console.error('Ошибка загрузки данных:', error);
+  }
+
+  const headerContainer = document.getElementById('header-container');
+  if (headerContainer) {
+    const header = new Header();
+    headerContainer.appendChild(header.element);
+  }
+
+  const pinsContainer = document.getElementById('pins-container');
+  if (pinsContainer) {
+    new HomePage(pinsContainer);
+  }
 }
 
 document.addEventListener('DOMContentLoaded', initApp);

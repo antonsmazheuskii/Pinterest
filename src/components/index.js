@@ -14,4 +14,6 @@ export { SearchBar } from './SearchBar/SearchBar.js';
 export { ReportModal } from './ReportModal/ReportModal.js';
 export { ActiveFilters } from './ActiveFilters/ActiveFilters.js';
 
+export { Header } from './Header/Header.js';
+
 export { HomePage } from '../pages/Home.js';

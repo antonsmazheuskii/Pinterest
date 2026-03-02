@@ -1,232 +1,233 @@
-#app {
-   column-count: 5;
-   column-gap: 20px;
-   max-width: 1280px;
-   margin: 0 auto;
-   padding: 25px;
+#pins-container {
+  column-count: 5;
+  column-gap: 20px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 25px;
+  min-height: calc(100vh - 100px);
 }
 
 #end-of-feed {
-   height: 20px;
+  height: 20px;
 }
 
 .pin-card {
-   display: flex;
-   flex-direction: column;
-   gap: 8px;
-   width: 236px;
-   align-items: flex-start;
-   margin-bottom: 20px;
-   break-inside: avoid;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 236px;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  break-inside: avoid;
 
 }
 
 .img-wrapper {
-   position: relative;
-   border-radius: 16px;
-   overflow: hidden;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
 }
 
 .img-pin {
-   transition: filter 0.3s ease;
-   object-fit: cover;
-   width: 100%;
-   display: block;
+  transition: filter 0.3s ease;
+  object-fit: cover;
+  width: 100%;
+  display: block;
 }
 
 .add-btn {
-   position: absolute;
-   top: 15px;
-   right: 15px;
-   background-color: #e60023;
-   color: white;
-   border: none;
-   padding: 7px 13px;
-   border-radius: 24px;
-   font-family: 'Montserrat', sans-serif;
-   font-weight: 600;
-   font-size: 14px;
-   opacity: 0;
-   transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
-   z-index: 10;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  background-color: #e60023;
+  color: white;
+  border: none;
+  padding: 7px 13px;
+  border-radius: 24px;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
+  z-index: 10;
 
-   &:hover {
-      background-color: #c20421;
-   }
+  &:hover {
+    background-color: #c20421;
+  }
 
-   &:active {
-      transform: scale(0.95);
-   }
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .hide-btn {
-   position: absolute;
-   bottom: 15px;
-   left: 15px;
-   background-color: white;
-   color: #111;
-   border: none;
-   padding: 6px 12px;
-   border-radius: 24px;
-   opacity: 0;
-   transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
-   z-index: 10;
+  position: absolute;
+  bottom: 15px;
+  left: 15px;
+  background-color: white;
+  color: #111;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 24px;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
+  z-index: 10;
 
-   &:hover {
-      background-color: rgb(207, 207, 207);
-   }
+  &:hover {
+    background-color: rgb(207, 207, 207);
+  }
 
-   &:active {
-      transform: scale(0.95);
-   }
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .complain-btn {
-   position: absolute;
-   bottom: 15px;
-   left: 60px;
-   background-color: white;
-   color: #111;
-   border: none;
-   padding: 6px 12px;
-   border-radius: 24px;
-   font-size: 14px;
-   opacity: 0;
-   transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
-   z-index: 10;
+  position: absolute;
+  bottom: 15px;
+  left: 60px;
+  background-color: white;
+  color: #111;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 24px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.2s ease, background-color 0.3s ease;
+  z-index: 10;
 
-   &:hover {
-      background-color: rgb(207, 207, 207);
-   }
+  &:hover {
+    background-color: rgb(207, 207, 207);
+  }
 
-   &:active {
-      transform: scale(0.95);
-   }
+  &:active {
+    transform: scale(0.95);
+  }
 }
 
 .hide-btn svg,
 .complain-btn svg {
-   display: block;
+  display: block;
 }
 
 .img-wrapper:hover .complain-btn {
-   opacity: 1;
+  opacity: 1;
 }
 
 .img-wrapper:hover .add-btn {
-   opacity: 1;
+  opacity: 1;
 }
 
 .img-wrapper:hover .hide-btn {
-   opacity: 1;
+  opacity: 1;
 }
 
 .img-wrapper:hover .img-pin {
-   filter: brightness(0.6);
+  filter: brightness(0.6);
 }
 
 .description-text {
-   font-family: 'Montserrat', sans-serif;
-   font-size: 14px;
-   line-height: 1.2;
-   font-weight: 500;
-   color: #111;
-   letter-spacing: -0.2px;
-   max-height: 17px;
-   overflow: hidden;
-   transition: max-height 0.3s ease;
-   text-align: justify;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 500;
+  color: #111;
+  letter-spacing: -0.2px;
+  max-height: 17px;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  text-align: justify;
 
 }
 
 .description-text.expanded {
-   max-height: 500px;
+  max-height: 500px;
 
 }
 
 .pin-info {
-   display: flex;
-   width: 100%;
+  display: flex;
+  width: 100%;
 
 }
 
 .pin-text {
-   display: flex;
-   flex-direction: column;
-   gap: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .avatar-img {
-   width: 32px;
-   height: 32px;
-   border-radius: 50%;
-   object-fit: cover;
-   margin-right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 8px;
 }
 
 .author-text {
-   font-family: 'Montserrat', sans-serif;
-   font-size: 13px;
-   color: #3f3c3c;
-   font-weight: 600;
-   line-height: 1;
-   letter-spacing: -0.2px
+  font-family: 'Montserrat', sans-serif;
+  font-size: 13px;
+  color: #3f3c3c;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.2px
 }
 
 .hashtags-pin {
-   display: flex;
-   gap: 5px;
+  display: flex;
+  gap: 5px;
 }
 
 .hashtag {
-   border-radius: 20px;
-   padding: 3px;
-   background-color: #ffecef;
-   color: #e60023;
-   font-family: 'Montserrat', sans-serif;
-   font-size: 12px;
-   line-height: 1.2;
-   font-weight: 400;
-   letter-spacing: -0.2px;
+  border-radius: 20px;
+  padding: 3px;
+  background-color: #ffecef;
+  color: #e60023;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.2px;
 }
 
 .more-btn {
-   font-family: 'Montserrat', sans-serif;
-   font-size: 12px;
-   font-weight: 400;
-   color: #a9a5a5;
-   letter-spacing: -0.2px;
-   margin-top: auto;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #a9a5a5;
+  letter-spacing: -0.2px;
+  margin-top: auto;
 }
 
 @media(max-width:1200px) {
-   #app {
-      column-count: 4;
-      max-width: 1004px;
-   }
+  #pins-container {
+    column-count: 4;
+    max-width: 1004px;
+  }
 
 }
 
 @media(max-width:1024px) {
-   #app {
-      column-count: 3;
-      max-width: 748px;
-   }
+  #pins-container {
+    column-count: 3;
+    max-width: 748px;
+  }
 
 }
 
 @media(max-width:768px) {
-   #app {
-      column-count: 2;
-      max-width: 512px;
-   }
+  #pins-container {
+    column-count: 2;
+    max-width: 512px;
+  }
 
 }
 
 @media(max-width:532px) {
-   #app {
-      column-count: 1;
-      max-width: 236px;
-   }
+  #pins-container {
+    column-count: 1;
+    max-width: 236px;
+  }
 
 }
