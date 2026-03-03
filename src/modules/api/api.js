@@ -69,19 +69,40 @@ export async function createBoard(boardName) {
 }
 
 //Добавить пин в доску
+// Добавить пин в доску (обновляет и доску, и пин)
 export async function addPinToBoard(pinId, boardId) {
-  const board = await request(`/boards/${boardId}`);
+  try {
+    const board = await request(`/boards/${boardId}`);
+    console.log('Текущая доска:', board);
 
-  if (!board.pinIds.includes(pinId)) {
-    board.pinIds.push(pinId);
+    const pin = await request(`/pins/${pinId}`);
+    console.log('Текущий пин:', pin);
 
-    return request(`/boards/${boardId}`, {
-      method: 'PUT',
-      body: JSON.stringify(board)
-    });
+    let updatedBoard = board;
+    if (!board.pinIds.includes(pinId)) {
+      board.pinIds.push(pinId);
+      updatedBoard = await request(`/boards/${boardId}`, {
+        method: 'PUT',
+        body: JSON.stringify(board)
+      });
+    }
+
+    let updatedPin = pin;
+    const currentBoardIds = pin.boardIds || [];
+    if (!currentBoardIds.includes(boardId)) {
+      pin.boardIds = [...currentBoardIds, boardId];
+      updatedPin = await request(`/pins/${pinId}`, {
+        method: 'PUT',
+        body: JSON.stringify(pin)
+      });
+    }
+
+    return { board: updatedBoard, pin: updatedPin };
+
+  } catch (error) {
+    console.error('Ошибка добавления пина в доску:', error);
+    throw error;
   }
-
-  return board;
 }
 
 //Удалить пин из доски
@@ -98,8 +119,6 @@ export async function removePinFromBoard(pinId, boardId) {
 
 // Отправить жалобу на пин
 export async function reportPin(pinId, reason, comment = '') {
-  console.log('Жалоба отправлена:', { pinId, reason, comment });
-
   return {
     success: true,
     message: 'Жалоба принята'
@@ -114,6 +133,14 @@ export async function healthCheck() {
   } catch {
     return false;
   }
+}
+
+// Обновить пин
+export async function updatePin(pinId, updatedData) {
+  return request(`/pins/${pinId}`, {
+    method: 'PUT',
+    body: JSON.stringify(updatedData)
+  });
 }
 
 //Получить пины из конкретной доски

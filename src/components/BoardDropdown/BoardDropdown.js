@@ -1,34 +1,41 @@
-
+import { store } from "../../modules/state/store.js";
+import storage from "../../modules/storage/storage.js";
 import Dropdown from "../Dropdown/Dropdown.js";
-import Storage from "../../modules/storage/storage.js";
-import store from "../../modules/state/store.js";
 
 export default class BoardDropdown extends Dropdown {
-    constructor({ root }) {
-        const boards = Storage.getBoards();
+  constructor({ root }) {
+    const currentBoardId = storage.getCurrentBoard();
+    const boards = store.state.boards || [];
 
-        super({
-            root,
-            items: boards.map(b => ({ id: b.id, title: b.title })),
-            selectedId: Storage.getCurrentBoard(),
-            onSelect: () => {}
-        });
+    console.log('BoardDropdown constructor', { boards, currentBoardId });
 
-        store.subscribe((state) => {
-            this.updateSelected(state.currentBoardId);
-            this.updateItems(this._mapBoards(Storage.getBoards()));
-        });
-    }
-
-    _mapBoards(boards) {
-        return boards.map(b => ({ id: b.id, title: b.title }));
-    }
-
-    handleItemClick(boardId) {
-        Storage.saveCurrentBoard(boardId);
-
+    super({
+      root,
+      items: BoardDropdown._mapBoards(boards),
+      selectedId: currentBoardId,
+      onSelect: (boardId) => {
+        console.log('Board selected:', boardId);
+        storage.saveCurrentBoard(boardId);
         store.setState({ currentBoardId: boardId });
+      }
+    });
 
-        super.handleItemClick(boardId);
-    }
+    store.subscribe((state) => {
+      console.log('Store updated, boards:', state.boards);
+      if (state.boards) {
+        this.updateItems(BoardDropdown._mapBoards(state.boards));
+      }
+      if (state.currentBoardId) {
+        this.updateSelected(state.currentBoardId);
+      }
+    });
+  }
+
+  static _mapBoards(boards) {
+    if (!boards || !Array.isArray(boards)) return [];
+    return boards.map(b => ({
+      id: b.id,
+      title: b.name || b.title || "Без названия"
+    }));
+  }
 }

@@ -1,20 +1,18 @@
-
-
 export default class Modal {
-    constructor({ title = "", content = "", onClose = () => {} }) {
-        this.title = title;
-        this.content = content;
-        this.onClose = onClose;
+  constructor({ title = "", content = "", onClose = () => { } }) {
+    this.title = title;
+    this.content = content;
+    this.onClose = onClose;
 
-        this.render();
-        this.attachEvents();
-    }
+    this.render();
+    this.attachEvents();
+  }
 
-    render() {
-        this.overlay = document.createElement("div");
-        this.overlay.className = "modal-overlay";
+  render() {
+    this.overlay = document.createElement("div");
+    this.overlay.className = "modal-overlay";
 
-        this.overlay.innerHTML = `
+    this.overlay.innerHTML = `
       <div class="modal-window">
         <div class="modal-header">
           <h2 class="modal-title">${this.title}</h2>
@@ -31,27 +29,27 @@ export default class Modal {
       </div>
     `;
 
-        document.body.appendChild(this.overlay);
-    }
+    document.body.appendChild(this.overlay);
+  }
 
-    attachEvents() {
+  attachEvents() {
 
-        this.overlay.querySelector(".modal-close").addEventListener("click", () => this.close());
+    this.overlay.querySelector(".modal-close").addEventListener("click", () => this.close());
 
-        this.overlay.querySelector(".modal-cancel").addEventListener("click", () => this.close());
+    this.overlay.querySelector(".modal-cancel").addEventListener("click", () => this.close());
 
-        this.overlay.addEventListener("click", (e) => {
-            if (e.target === this.overlay) this.close();
-        });
+    this.overlay.addEventListener("click", (e) => {
+      if (e.target === this.overlay) this.close();
+    });
 
-        document.addEventListener("keydown", this._escHandler = (e) => {
-            if (e.key === "Escape") this.close();
-        });
-    }
+    document.addEventListener("keydown", this._escHandler = (e) => {
+      if (e.key === "Escape") this.close();
+    });
+  }
 
-    close() {
-        this.overlay.remove();
-        document.removeEventListener("keydown", this._escHandler);
-        this.onClose();
-    }
+  close() {
+    this.overlay.remove();
+    document.removeEventListener("keydown", this._escHandler);
+    this.onClose();
+  }
 }

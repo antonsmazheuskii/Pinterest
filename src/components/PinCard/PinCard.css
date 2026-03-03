@@ -142,13 +142,11 @@
 
 .description-text.expanded {
   max-height: 500px;
-
 }
 
 .pin-info {
   display: flex;
   width: 100%;
-
 }
 
 .pin-text {
@@ -198,6 +196,59 @@
   color: #a9a5a5;
   letter-spacing: -0.2px;
   margin-top: auto;
+}
+
+.no-pins-message {
+  text-align: center;
+  padding: 40px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 16px;
+  color: #999;
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+.no-pins-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 300px;
+  width: 100%;
+  grid-column: 1 / -1;
+}
+
+.no-pins-message {
+  text-align: center;
+  padding: 40px;
+  font-family: 'Montserrat', sans-serif;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.no-pins-message svg {
+  margin-bottom: 20px;
+  opacity: 0.5;
+}
+
+.no-pins-message h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.no-pins-message p {
+  font-size: 14px;
+  color: #999;
+  line-height: 1.5;
+}
+
+.add-btn[style*="display: none"] {
+  display: none !important;
+}
+
+.img-wrapper:hover .add-btn:not([style*="display: none"]) {
+  opacity: 1;
 }
 
 @media(max-width:1200px) {

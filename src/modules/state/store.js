@@ -1,179 +1,212 @@
 //Единое хранилище состояния приложения
-
 class Store {
-   constructor() {
-      this.state = {
-         allPins: [],
-         boards: [],
+  constructor() {
+    this.state = {
+      allPins: [],
+      boards: [],
 
-         // Отфильтрованные данные (то, что видит пользователь)
-         filteredPins: [], // пины после применения всех фильтров
+      // Отфильтрованные данные (то, что видит пользователь)
+      filteredPins: [], // пины после применения всех фильтров
 
-         // Текущие фильтры и состояние UI
-         currentBoardId: null,
-         hiddenPinIds: [],
-         searchQuery: '',
-         activeTags: [],
+      // Текущие фильтры и состояние UI
+      currentBoardId: null,
+      hiddenPinIds: [],
+      searchQuery: '',
+      activeTags: [],
 
-         // Для пагинации
-         currentPage: 1,
-         hasMorePins: true,
-         isLoading: false
-      };
+      // Для пагинации
+      currentPage: 1,
+      hasMorePins: true,
+      isLoading: false
+    };
 
-      // Подписчики (компоненты, которые нужно обновлять при изменениях)
-      this.subscribers = [];
-   };
+    // Подписчики (компоненты, которые нужно обновлять при изменениях)
+    this.subscribers = [];
+  };
 
 
-   //Подписка на изменения стора
-   subscribe(callback) {
-      this.subscribers.push(callback);
+  //Подписка на изменения стора
+  subscribe(callback) {
+    this.subscribers.push(callback);
 
-      return () => {
-         this.subscribers = this.subscribers.filter(cb => cb !== callback);
-      };
-   }
+    return () => {
+      this.subscribers = this.subscribers.filter(cb => cb !== callback);
+    };
+  }
 
-   // Обновление состояния
-   setState(newData) {
-      this.state = {
-         ...this.state,
-         ...newData
-      };
+  // Обновление состояния
+  setState(newData) {
+    this.state = {
+      ...this.state,
+      ...newData
+    };
 
-      this.applyFilters();
-      this.notifySubscribers();
-   }
+    this.applyFilters();
+    this.notifySubscribers();
+  }
 
-   //Применение всех активных фильтров к пинам. Вызывается автоматически при любом изменении
-   applyFilters() {
-      let filtered = [...this.state.allPins];
+  //Применение всех активных фильтров к пинам. Вызывается автоматически при любом изменении
+  applyFilters() {
+    let filtered = [...this.state.allPins];
 
-      if (this.state.hiddenPinIds.length > 0) {
-         filtered = filtered.filter(pin =>
-            !this.state.hiddenPinIds.includes(pin.id)
-         );
-      }
+    //Исключаем скрытые пины
+    if (this.state.hiddenPinIds.length > 0) {
+      filtered = filtered.filter(pin =>
+        !this.state.hiddenPinIds.includes(pin.id)
+      );
+    }
 
-      if (this.state.currentBoardId) {
-         filtered = filtered.filter(pin =>
-            pin.boardIds && pin.boardIds.includes(this.state.currentBoardId)
-         );
-      }
-
-      if (this.state.searchQuery && this.state.searchQuery.trim() !== '') {
-         const query = this.state.searchQuery.toLowerCase().trim();
-         filtered = filtered.filter(pin => {
-            const matchesDescription = pin.description &&
-               pin.description.toLowerCase().includes(query);
-
-            const matchesHashtags = pin.hashtags &&
-               pin.hashtags.some(tag => tag.toLowerCase().includes(query));
-
-            return matchesDescription || matchesHashtags;
-         });
-      }
-
-      if (this.state.activeTags && this.state.activeTags.length > 0) {
-         filtered = filtered.filter(pin => {
-            return this.state.activeTags.every(tag =>
-               pin.hashtags && pin.hashtags.includes(tag)
-            );
-         });
-      }
-
-      this.state.filteredPins = filtered;
-   }
-
-   //Оповещение всех подписчиков
-   notifySubscribers() {
-      this.subscribers.forEach(callback => {
-         try {
-            callback(this.state);
-         } catch (error) {
-            console.error('Ошибка в подписчике store:', error);
-         }
+    //Фильтр по выбранной доске
+    if (this.state.currentBoardId) {
+      filtered = filtered.filter(pin => {
+        const hasBoard = pin.boardIds && pin.boardIds.includes(this.state.currentBoardId);
+        return hasBoard;
       });
-   }
+    }
 
-   //Получение отфильтрованных пинов для отображения
-   getFilteredPins() {
-      return this.state.filteredPins;
-   }
+    // Фильтр по поисковому запросу
+    if (this.state.searchQuery && this.state.searchQuery.trim() !== '') {
+      const query = this.state.searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(pin => {
+        const matchesDescription = pin.description &&
+          pin.description.toLowerCase().includes(query);
+        const matchesHashtags = pin.hashtags &&
+          pin.hashtags.some(tag => tag.toLowerCase().includes(query));
+        return matchesDescription || matchesHashtags;
+      });
+    }
 
-   //Получить все доски
-   getBoards() {
-      return this.state.boards;
-   }
+    // Фильтр по тегам
+    if (this.state.activeTags && this.state.activeTags.length > 0) {
+      filtered = filtered.filter(pin => {
+        return this.state.activeTags.every(tag =>
+          pin.hashtags && pin.hashtags.includes(tag)
+        );
+      });
+    }
 
-   //Получить название текущей доски
-   getCurrentBoardName() {
-      if (!this.state.currentBoardId) {
-         return 'Все доски';
+    this.state.filteredPins = filtered;
+  }
+
+  //Оповещение всех подписчиков
+  notifySubscribers() {
+    this.subscribers.forEach(callback => {
+      try {
+        callback(this.state);
+      } catch (error) {
+        console.error('Ошибка в подписчике store:', error);
       }
+    });
+  }
 
-      const board = this.state.boards.find(b => b.id === this.state.currentBoardId);
-      return board ? board.name : 'Все доски';
-   }
+  //Получение отфильтрованных пинов для отображения
+  getFilteredPins() {
+    return this.state.filteredPins;
+  }
 
-   //Получить активные теги
-   getActiveTags() {
-      return this.state.activeTags;
-   }
+  //Получить все доски
+  getBoards() {
+    return this.state.boards;
+  }
 
-   //Добавить пин в скрытые
-   hidePin(pinId) {
-      if (!this.state.hiddenPinIds.includes(pinId)) {
-         this.setState({
-            hiddenPinIds: [...this.state.hiddenPinIds, pinId]
-         });
-      }
-   }
+  //Получить название текущей доски
+  getCurrentBoardName() {
+    if (!this.state.currentBoardId) {
+      return 'Все доски';
+    }
 
-   //Добавить тег в активные фильтры
-   addTag(tag) {
-      if (!this.state.activeTags.includes(tag)) {
-         this.setState({
-            activeTags: [...this.state.activeTags, tag]
-         });
-      }
-   }
+    const board = this.state.boards.find(b => b.id === this.state.currentBoardId);
+    return board ? board.name : 'Все доски';
+  }
 
-   //Удалить тег из активных фильтров
-   removeTag(tag) {
+  //Получить активные теги
+  getActiveTags() {
+    return this.state.activeTags;
+  }
+
+  //Добавить пин в скрытые
+  hidePin(pinId) {
+    if (!this.state.hiddenPinIds.includes(pinId)) {
       this.setState({
-         activeTags: this.state.activeTags.filter(t => t !== tag)
+        hiddenPinIds: [...this.state.hiddenPinIds, pinId]
       });
-   }
+    }
+  }
 
-   //Очистить все фильтры (поиск и теги)
-   clearFilters() {
+  //Добавить тег в активные фильтры
+  addTag(tag) {
+    if (!this.state.activeTags.includes(tag)) {
       this.setState({
-         searchQuery: '',
-         activeTags: []
+        activeTags: [...this.state.activeTags, tag]
       });
-   }
+    }
+  }
 
-   //Обновить данные после загрузки
-   setPinsFromServer(pins, hasMore) {
-      this.setState({
-         allPins: pins,
-         filteredPins: pins,
-         hasMorePins: hasMore,
-         isLoading: false
-      });
-   }
+  //Удалить тег из активных фильтров
+  removeTag(tag) {
+    this.setState({
+      activeTags: this.state.activeTags.filter(t => t !== tag)
+    });
+  }
 
-   //Добавить новые пины (для бесконечной прокрутки)
-   addMorePins(newPins, hasMore) {
-      this.setState({
-         allPins: [...this.state.allPins, ...newPins],
-         hasMorePins: hasMore,
-         isLoading: false
-      });
-   }
+  //Очистить все фильтры (поиск и теги)
+  clearFilters() {
+    this.setState({
+      searchQuery: '',
+      activeTags: []
+    });
+  }
 
+  //Обновить данные после загрузки
+  setPinsFromServer(pins, hasMore) {
+    // Убедимся, что нет дубликатов
+    const uniquePins = [];
+    const seenIds = new Set();
+
+    pins.forEach(pin => {
+      if (!seenIds.has(pin.id)) {
+        seenIds.add(pin.id);
+        uniquePins.push(pin);
+      }
+    });
+
+    this.setState({
+      allPins: uniquePins,
+      filteredPins: uniquePins,
+      hasMorePins: hasMore,
+      isLoading: false
+    });
+  }
+
+  //Добавить новые пины (для бесконечной прокрутки)
+  addMorePins(newPins, hasMore) {
+    // Объединяем и убираем дубликаты
+    const allPins = [...this.state.allPins, ...newPins];
+    const uniquePins = [];
+    const seenIds = new Set();
+
+    allPins.forEach(pin => {
+      if (!seenIds.has(pin.id)) {
+        seenIds.add(pin.id);
+        uniquePins.push(pin);
+      }
+    });
+
+    this.setState({
+      allPins: uniquePins,
+      hasMorePins: hasMore,
+      isLoading: false
+    });
+  }
+
+  async refreshPins() {
+    try {
+      const pins = await getPins(1, 100); // загружаем все пины
+      this.setState({ allPins: pins });
+    } catch (error) {
+      console.error('Ошибка обновления пинов:', error);
+    }
+  }
 }
 
 export const store = new Store();

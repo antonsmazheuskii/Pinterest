@@ -1,85 +1,209 @@
-
 import Modal from "../Modal/Modal.js";
-import store from "../../modules/state/store.js";
-import Storage from "../../modules/storage/storage.js";
+import { store } from "../../modules/state/store.js";
+import storage from "../../modules/storage/storage.js";
+import { addPinToBoard, getBoards, getPins, createBoard } from "../../modules/api/api.js";
 
 export default class AddToBoardModal extends Modal {
-    constructor({ pinId, addPinToBoard }) {
-        super({
-            title: "Добавить в доску",
-            content: AddToBoardModal.renderBoardsList(),
-            onClose: () => {}
-        });
+  constructor({ pinId, onSuccess }) {
+    super({
+      title: "Добавить в доску",
+      content: AddToBoardModal.renderBoardsList(),
+      onClose: () => { }
+    });
 
-        this.pinId = pinId;
-        this.addPinToBoard = addPinToBoard;
+    this.pinId = pinId;
+    this.onSuccess = onSuccess || (() => { });
+    this.selectedBoardId = null;
 
-        this.selectedBoardId = null;
+    this.attachBoardEvents();
+    this.addCreateBoardButton();
+    this.addSubmitButton();
+  }
 
-        this.attachBoardEvents();
-        this.addSubmitButton();
+  static renderBoardsList() {
+    const boards = store.state.boards || [];
+
+    if (!boards.length) {
+      return `<p class="modal-empty">У вас пока нет досок. Создайте первую!</p>`;
     }
 
-    static renderBoardsList() {
-        const boards = store.state.boards;
-
-        if (!boards.length) {
-            return `<p>У вас пока нет досок</p>`;
-        }
-
-        return `
+    return `
       <ul class="modal-board-list">
         ${boards
-            .map(
-                (b) => `
+        .map(
+          (b) => `
           <li class="modal-board-item" data-id="${b.id}">
-            ${b.title}
+            ${b.name || b.title || "Без названия"}
           </li>
         `
-            )
-            .join("")}
+        )
+        .join("")}
       </ul>
     `;
+  }
+
+  attachBoardEvents() {
+    const list = this.overlay.querySelector(".modal-board-list");
+    if (!list) return;
+
+    list.addEventListener("click", (e) => {
+      const li = e.target.closest(".modal-board-item");
+      if (!li) return;
+
+      list.querySelectorAll(".selected").forEach(el => el.classList.remove("selected"));
+      li.classList.add("selected");
+      this.selectedBoardId = li.dataset.id;
+    });
+  }
+
+  addCreateBoardButton() {
+    const footer = this.overlay.querySelector(".modal-footer");
+
+    const createBtn = document.createElement("button");
+    createBtn.className = "modal-create-btn";
+    createBtn.innerHTML = `
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Новая доска
+    `;
+
+    createBtn.addEventListener("click", () => this.handleCreateBoard());
+
+    const buttonsContainer = document.createElement('div');
+    buttonsContainer.className = 'modal-buttons-left';
+    buttonsContainer.appendChild(createBtn);
+
+    footer.insertBefore(buttonsContainer, footer.firstChild);
+  }
+
+  addSubmitButton() {
+    const footer = this.overlay.querySelector(".modal-footer");
+
+    const submitBtn = document.createElement("button");
+    submitBtn.className = "modal-submit";
+    submitBtn.textContent = "Добавить";
+    submitBtn.addEventListener("click", () => this.handleSubmit());
+
+    footer.appendChild(submitBtn);
+  }
+
+  async handleCreateBoard() {
+    const boardName = prompt("Введите название новой доски:", "Моя доска");
+
+    if (!boardName || boardName.trim() === "") return;
+
+    try {
+      // Показываем состояние загрузки
+      const createBtn = this.overlay.querySelector(".modal-create-btn");
+      const originalText = createBtn.innerHTML;
+      createBtn.innerHTML = '⏳ Создание...';
+      createBtn.disabled = true;
+
+      const newBoard = await createBoard(boardName.trim());
+
+      const updatedBoards = await getBoards();
+
+      store.setState({ boards: updatedBoards });
+      storage.saveBoards(updatedBoards);
+
+      this.updateBoardList();
+
+      this.selectedBoardId = newBoard.id;
+      const newBoardItem = this.overlay.querySelector(`.modal-board-item[data-id="${newBoard.id}"]`);
+      if (newBoardItem) {
+        newBoardItem.classList.add('selected');
+      }
+      createBtn.innerHTML = originalText;
+      createBtn.disabled = false;
+
+    } catch (error) {
+      console.error("Ошибка создания доски:", error);
+      alert("Не удалось создать доску");
+
+      // Восстанавливаем кнопку
+      const createBtn = this.overlay.querySelector(".modal-create-btn");
+      if (createBtn) {
+        createBtn.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Новая доска
+        `;
+        createBtn.disabled = false;
+      }
+    }
+  }
+
+  updateBoardList() {
+    const body = this.overlay.querySelector(".modal-body");
+    body.innerHTML = AddToBoardModal.renderBoardsList();
+    this.attachBoardEvents();
+  }
+
+  async handleSubmit() {
+    if (!this.selectedBoardId) {
+      alert("Выберите доску");
+      return;
     }
 
-    attachBoardEvents() {
-        const list = this.overlay.querySelector(".modal-board-list");
-        if (!list) return;
+    try {
+      const submitBtn = this.overlay.querySelector(".modal-submit");
+      const originalText = submitBtn.textContent;
+      submitBtn.textContent = "⏳ Добавление...";
+      submitBtn.disabled = true;
 
-        list.addEventListener("click", (e) => {
-            const li = e.target.closest(".modal-board-item");
-            if (!li) return;
+      await addPinToBoard(this.pinId, this.selectedBoardId);
 
-            list.querySelectorAll(".selected").forEach(el => el.classList.remove("selected"));
+      await this.refreshPinData();
 
-            li.classList.add("selected");
+      if (store.state.currentBoardId === this.selectedBoardId) {
+        store.applyFilters();
+      }
 
-            this.selectedBoardId = li.dataset.id;
+      alert("Пин добавлен в доску!");
+      this.onSuccess(this.pinId, this.selectedBoardId);
+      this.close();
+
+    } catch (error) {
+      console.error("Ошибка добавления пина:", error);
+      alert("Не удалось добавить пин в доску");
+
+      const submitBtn = this.overlay.querySelector(".modal-submit");
+      if (submitBtn) {
+        submitBtn.textContent = "Добавить";
+        submitBtn.disabled = false;
+      }
+    }
+  }
+
+  async refreshPinData() {
+    try {
+      const [updatedPins, updatedBoards] = await Promise.all([
+        getPins(1, 100),
+        getBoards()
+      ]);
+
+      const updatedPin = updatedPins.find(p => p.id === this.pinId);
+
+      if (updatedPin) {
+        const currentPins = store.state.allPins;
+        const updatedPinsList = currentPins.map(p =>
+          p.id === this.pinId ? updatedPin : p
+        );
+
+        store.setState({
+          allPins: updatedPinsList,
+          boards: updatedBoards
         });
+      }
+
+      storage.saveBoards(updatedBoards);
+
+    } catch (error) {
+      console.error('Ошибка обновления данных:', error);
     }
-
-    addSubmitButton() {
-        const footer = this.overlay.querySelector(".modal-footer");
-
-        const btn = document.createElement("button");
-        btn.className = "modal-submit";
-        btn.textContent = "Добавить";
-
-        btn.addEventListener("click", () => this.handleSubmit());
-
-        footer.appendChild(btn);
-    }
-
-    handleSubmit() {
-        if (!this.selectedBoardId) {
-            alert("Выберите доску");
-            return;
-        }
-
-        this.addPinToBoard(this.pinId, this.selectedBoardId);
-
-        alert("Пин добавлен в доску!");
-
-        this.close();
-    }
+  }
 }

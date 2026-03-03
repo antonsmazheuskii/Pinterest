@@ -122,6 +122,20 @@
   font-style: italic;
 }
 
+.logo h1 {
+  color: #e60023;
+  font-size: 24px;
+  font-weight: 700;
+  margin: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.logo h1:hover {
+  opacity: 0.8;
+}
+
 @media (max-width: 768px) {
   .header-container {
     flex-wrap: wrap;

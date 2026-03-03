@@ -1,94 +1,102 @@
-
 export default class Dropdown {
-    constructor({
-                    root,
-                    items = [],
-                    selectedId = null,
-                    onSelect = () => {}
-                }) {
-        this.root = root;
-        this.items = items;
-        this.selectedId = selectedId;
-        this.onSelect = onSelect;
+  constructor({ root, items = [], selectedId = null, onSelect = () => { } }) {
+    this.root = root;
+    this.items = items;
+    this.selectedId = selectedId;
+    this.onSelect = onSelect;
+    this.isOpen = false;
 
-        this.isOpen = false;
+    this.render();
+    this.attachEvents();
+  }
 
-        this.render();
-        this.attachEvents();
+  render() {
+    this.root.innerHTML = '';
+    this.root.classList.add("dropdown");
+
+    this.button = document.createElement('button');
+    this.button.className = "dropdown__button";
+    this.button.innerHTML = `
+            <span class="dropdown__label">${this.getSelectedTitle()}</span>
+            <span class="dropdown__arrow">▼</span>
+        `;
+
+    this.list = document.createElement('ul');
+    this.list.className = "dropdown__list";
+    this.list.style.display = 'none';
+
+    this.renderList();
+
+    this.root.appendChild(this.button);
+    this.root.appendChild(this.list);
+  }
+
+  renderList() {
+    this.list.innerHTML = '';
+
+    if (this.items.length === 0) {
+      const emptyItem = document.createElement('li');
+      emptyItem.className = "dropdown__item empty";
+      emptyItem.textContent = "Нет досок";
+      this.list.appendChild(emptyItem);
+    } else {
+      this.items.forEach(item => {
+        const li = document.createElement('li');
+        li.className = "dropdown__item";
+        li.dataset.id = item.id;
+        li.textContent = item.title;
+        this.list.appendChild(li);
+      });
     }
+  }
 
-    render() {
-        this.root.classList.add("dropdown");
+  getSelectedTitle() {
+    const found = this.items.find(i => i.id === this.selectedId);
+    return found ? found.title : "Выбрать доску";
+  }
 
-        this.root.innerHTML = `
-      <button class="dropdown__button">
-        <span class="dropdown__label">${this.getSelectedTitle()}</span>
-        <span class="dropdown__arrow">▼</span>
-      </button>
+  attachEvents() {
+    this.button.addEventListener("click", (e) => {
+      e.stopPropagation();
+      this.isOpen = !this.isOpen;
+      this.list.style.display = this.isOpen ? 'block' : 'none';
+    });
 
-      <ul class="dropdown__list ${this.isOpen ? "open" : ""}">
-        ${this.items
-            .map(
-                item => `
-              <li class="dropdown__item" data-id="${item.id}">
-                ${item.title}
-              </li>
-            `
-            )
-            .join("")}
-      </ul>
-    `;
-    }
+    this.list.addEventListener("click", (e) => {
+      const li = e.target.closest(".dropdown__item");
+      if (!li || li.classList.contains('empty')) return;
 
-    getSelectedTitle() {
-        const found = this.items.find(i => i.id === this.selectedId);
-        return found ? found.title : "Выбрать…";
-    }
+      const id = li.dataset.id;
+      const selectedItem = this.items.find(i => i.id === id);
 
-    attachEvents() {
-        const button = this.root.querySelector(".dropdown__button");
-        const list = this.root.querySelector(".dropdown__list");
-
-        button.addEventListener("click", () => {
-            this.isOpen = !this.isOpen;
-            list.classList.toggle("open", this.isOpen);
-        });
-
-        list.addEventListener("click", (e) => {
-            const li = e.target.closest(".dropdown__item");
-            if (!li) return;
-
-            const id = li.dataset.id;
-            this.handleItemClick(id);
-        });
-
-        document.addEventListener("click", (e) => {
-            if (!this.root.contains(e.target)) {
-                this.close();
-            }
-        });
-    }
-
-    handleItemClick(id) {
+      if (selectedItem) {
         this.selectedId = id;
+        this.button.querySelector('.dropdown__label').textContent = selectedItem.title;
         this.onSelect(id);
-        this.close();
-        this.render();
-    }
-
-    close() {
         this.isOpen = false;
-        const list = this.root.querySelector(".dropdown__list");
-        if (list) list.classList.remove("open");
-    }
+        this.list.style.display = 'none';
+      }
+    });
 
-    updateItems(items) {
-        this.items = items;
-        this.render();
-    }
+    document.addEventListener("click", (e) => {
+      if (!this.root.contains(e.target)) {
+        this.isOpen = false;
+        this.list.style.display = 'none';
+      }
+    });
+  }
 
-    updateSelected(id) {
-        this.selectedId = id;
-        this.render();
+  updateItems(items) {
+    this.items = items;
+    this.renderList();
+  }
+
+  updateSelected(id) {
+    this.selectedId = id;
+    const found = this.items.find(i => i.id === id);
+    if (found) {
+      const label = this.button?.querySelector('.dropdown__label');
+      if (label) label.textContent = found.title;
     }
+  }
 }

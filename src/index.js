@@ -1,11 +1,10 @@
 import { store } from './modules/state/store.js';
 import { getPins, getBoards } from './modules/api/api.js';
-import { storage } from './modules/state/storage.js';
+import storage from './modules/storage/storage.js';
 import { HomePage } from './pages/Home.js';
-import { Header } from './components/PinCard/header/Header.js';
+import { Header } from './components/Header/Header.js';
 
 async function initApp() {
-
   // Восстанавливаем данные из localStorage
   const hiddenPins = storage.getHiddenPins();
   const currentBoardId = storage.getCurrentBoard();
@@ -15,6 +14,7 @@ async function initApp() {
     currentBoardId
   });
 
+  // Загружаем данные с сервера
   try {
     store.setState({ isLoading: true });
 
@@ -26,7 +26,9 @@ async function initApp() {
     store.setPinsFromServer(pins, pins.length === 20);
     store.setState({ boards });
 
-    console.log('Данные загружены:', { pins: pins.length, boards: boards.length });
+    // Сохраняем доски в localStorage
+    storage.saveBoards(boards);
+
   } catch (error) {
     console.error('Ошибка загрузки данных:', error);
   }
