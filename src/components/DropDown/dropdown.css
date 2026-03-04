@@ -42,5 +42,35 @@
 }
 
 .dropdown__item:hover {
+  background: transparent;
+}
+
+.dropdown__item-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dropdown__item-title {
+  flex: 1;
+  cursor: pointer;
+}
+
+.dropdown__item-title:hover {
   background: #f2f2f2;
+  border-radius: 4px;
+}
+
+.dropdown__delete {
+  border: none;
+  background: transparent;
+  color: #d00;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.dropdown__delete:hover {
+  text-decoration: underline;
 }

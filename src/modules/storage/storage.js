@@ -25,6 +25,14 @@ const Storage = {
     return this._load("boards", []);
   },
 
+  saveHiddenBoards(boardIds) {
+    this._save("hiddenBoards", boardIds);
+  },
+
+  getHiddenBoards() {
+    return this._load("hiddenBoards", []);
+  },
+
   saveHiddenPins(pinIds) {
     this._save("hiddenPins", pinIds);
   },

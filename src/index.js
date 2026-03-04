@@ -8,10 +8,12 @@ async function initApp() {
   // Восстанавливаем данные из localStorage
   const hiddenPins = storage.getHiddenPins();
   const currentBoardId = storage.getCurrentBoard();
+  const hiddenBoardIds = storage.getHiddenBoards ? storage.getHiddenBoards() : [];
 
   store.setState({
     hiddenPinIds: hiddenPins,
-    currentBoardId
+    currentBoardId,
+    hiddenBoardIds
   });
 
   // Загружаем данные с сервера
@@ -23,11 +25,15 @@ async function initApp() {
       getBoards()
     ]);
 
+    const visibleBoards = Array.isArray(boards)
+      ? boards.filter(b => !hiddenBoardIds.includes(b.id))
+      : [];
+
     store.setPinsFromServer(pins, pins.length === 20);
-    store.setState({ boards });
+    store.setState({ boards: visibleBoards });
 
     // Сохраняем доски в localStorage
-    storage.saveBoards(boards);
+    storage.saveBoards(visibleBoards);
 
   } catch (error) {
     console.error('Ошибка загрузки данных:', error);
