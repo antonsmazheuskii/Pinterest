@@ -107,14 +107,39 @@ export async function addPinToBoard(pinId, boardId) {
 
 //Удалить пин из доски
 export async function removePinFromBoard(pinId, boardId) {
-   const board = await request(`/boards/${boardId}`);
+   try {
+      const board = await request(`/boards/${boardId}`);
+      const pin = await request(`/pins/${pinId}`);
 
-   board.pinIds = board.pinIds.filter(id => id !== pinId);
+      let updatedBoard = board;
+      if (Array.isArray(board.pinIds)) {
+         const newPinIds = board.pinIds.filter(id => id !== pinId);
+         if (newPinIds.length !== board.pinIds.length) {
+            board.pinIds = newPinIds;
+            updatedBoard = await request(`/boards/${boardId}`, {
+               method: 'PUT',
+               body: JSON.stringify(board)
+            });
+         }
+      }
 
-   return request(`/boards/${boardId}`, {
-      method: 'PUT',
-      body: JSON.stringify(board)
-   });
+      let updatedPin = pin;
+      if (Array.isArray(pin.boardIds)) {
+         const newBoardIds = pin.boardIds.filter(id => id !== boardId);
+         if (newBoardIds.length !== pin.boardIds.length) {
+            pin.boardIds = newBoardIds;
+            updatedPin = await request(`/pins/${pinId}`, {
+               method: 'PUT',
+               body: JSON.stringify(pin)
+            });
+         }
+      }
+
+      return { board: updatedBoard, pin: updatedPin };
+   } catch (error) {
+      console.error('Ошибка удаления пина из доски:', error);
+      throw error;
+   }
 }
 
 // Отправить жалобу на пин
