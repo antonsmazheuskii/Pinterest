@@ -33,7 +33,7 @@ export default class AddToBoardModal extends Modal {
         .map(
           (b) => `
           <li class="modal-board-item" data-id="${b.id}">
-            ${b.name || b.title || "Без названия"}
+            <span class="modal-board-name">${b.name || b.title || "Без названия"}</span>
           </li>
         `
         )
@@ -103,10 +103,12 @@ export default class AddToBoardModal extends Modal {
 
       const newBoard = await createBoard(boardName.trim());
 
-      const updatedBoards = await getBoards();
+      const hiddenBoardIds = store.state.hiddenBoardIds || [];
+      const allBoards = await getBoards();
+      const visibleBoards = allBoards.filter(b => !hiddenBoardIds.includes(b.id));
 
-      store.setState({ boards: updatedBoards });
-      storage.saveBoards(updatedBoards);
+      store.setState({ boards: visibleBoards });
+      storage.saveBoards(visibleBoards);
 
       this.updateBoardList();
 
@@ -194,13 +196,18 @@ export default class AddToBoardModal extends Modal {
           p.id === this.pinId ? updatedPin : p
         );
 
+        const hiddenBoardIds = store.state.hiddenBoardIds || [];
+        const visibleBoards = updatedBoards.filter(b => !hiddenBoardIds.includes(b.id));
+
         store.setState({
           allPins: updatedPinsList,
-          boards: updatedBoards
+          boards: visibleBoards
         });
       }
 
-      storage.saveBoards(updatedBoards);
+      const hiddenBoardIds = store.state.hiddenBoardIds || [];
+      const visibleBoards = updatedBoards.filter(b => !hiddenBoardIds.includes(b.id));
+      storage.saveBoards(visibleBoards);
 
     } catch (error) {
       console.error('Ошибка обновления данных:', error);

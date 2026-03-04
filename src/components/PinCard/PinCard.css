@@ -60,7 +60,8 @@
   }
 }
 
-.hide-btn {
+.hide-btn,
+.remove-board-btn {
   position: absolute;
   bottom: 15px;
   left: 15px;
@@ -80,6 +81,10 @@
   &:active {
     transform: scale(0.95);
   }
+}
+
+.remove-board-btn {
+  left: 105px;
 }
 
 .complain-btn {
@@ -106,6 +111,7 @@
 }
 
 .hide-btn svg,
+.remove-board-btn svg,
 .complain-btn svg {
   display: block;
 }
@@ -118,7 +124,8 @@
   opacity: 1;
 }
 
-.img-wrapper:hover .hide-btn {
+.img-wrapper:hover .hide-btn,
+.img-wrapper:hover .remove-board-btn {
   opacity: 1;
 }
 

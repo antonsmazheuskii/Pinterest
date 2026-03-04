@@ -13,6 +13,7 @@ class Store {
          // Текущие фильтры и состояние UI
          currentBoardId: null,
          hiddenPinIds: [],
+         hiddenBoardIds: [],
          searchQuery: '',
          activeTags: [],
 
