@@ -60,16 +60,16 @@ export class PinCard {
       textContent: 'Добавить на доску'
     });
 
-    const removeIconSvg = `
+      const removeIconSvg = `
 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
   <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
   <line x1="8" y1="8" x2="16" y2="16"></line>
   <line x1="16" y1="8" x2="8" y2="16"></line>
 </svg>`;
 
-    // Кнопка удаления с доски с аналогичными стилями, но отдельным классом
-    const removeFromBoardBtn = createSvgButton('remove-board-btn', removeIconSvg, 'Убрать с доски');
-    removeFromBoardBtn.style.display = this.isInCurrentBoard() ? 'inline-block' : 'none';
+      // Кнопка удаления с доски с аналогичными стилями, но отдельным классом
+      const removeFromBoardBtn = createSvgButton('remove-board-btn', removeIconSvg, 'Убрать с доски');
+      removeFromBoardBtn.style.display = this.isInCurrentBoard() ? 'inline-block' : 'none';
 
     const isHidden = store.state.hiddenPinIds.includes(this.pin.id);
 
@@ -90,8 +90,8 @@ export class PinCard {
 
     if (this.isInCurrentBoard()) {
       addBtn.style.display = 'none';
-    } else {
-      removeFromBoardBtn.style.display = 'none';
+      } else {
+         removeFromBoardBtn.style.display = 'none';
     }
 
     const imgPin = createDomElement({ tagName: 'img', atributes: { className: 'img-pin' } });
@@ -151,44 +151,44 @@ export class PinCard {
       };
     });
 
-    removeFromBoardBtn.addEventListener('click', async (e) => {
-      e.stopPropagation();
-      e.preventDefault();
+      removeFromBoardBtn.addEventListener('click', async (e) => {
+         e.stopPropagation();
+         e.preventDefault();
 
-      const currentBoardId = store.state.currentBoardId;
-      if (!currentBoardId) {
-        return;
-      }
+         const currentBoardId = store.state.currentBoardId;
+         if (!currentBoardId) {
+            return;
+         }
 
-      removeFromBoardBtn.disabled = true;
-      removeFromBoardBtn.innerHTML = '⏳';
+         removeFromBoardBtn.disabled = true;
+         removeFromBoardBtn.innerHTML = '⏳';
 
-      try {
-        await removePinFromBoard(this.pin.id, currentBoardId);
+         try {
+            await removePinFromBoard(this.pin.id, currentBoardId);
 
-        const [updatedPins, updatedBoards] = await Promise.all([
-          getPins(1, 100),
-          getBoards()
-        ]);
+            const [updatedPins, updatedBoards] = await Promise.all([
+               getPins(1, 100),
+               getBoards()
+            ]);
 
-        const updatedPin = updatedPins.find(p => p.id === this.pin.id);
-        const currentPins = store.state.allPins;
-        const updatedPinsList = updatedPin
-          ? currentPins.map(p => (p.id === this.pin.id ? updatedPin : p))
-          : currentPins.filter(p => p.id !== this.pin.id);
+            const updatedPin = updatedPins.find(p => p.id === this.pin.id);
+            const currentPins = store.state.allPins;
+            const updatedPinsList = updatedPin
+               ? currentPins.map(p => (p.id === this.pin.id ? updatedPin : p))
+               : currentPins.filter(p => p.id !== this.pin.id);
 
-        store.setState({
-          allPins: updatedPinsList,
-          boards: updatedBoards
-        });
+            store.setState({
+               allPins: updatedPinsList,
+               boards: updatedBoards
+            });
 
-      } catch (error) {
-        console.error('Ошибка удаления пина с доски:', error);
-      } finally {
-        removeFromBoardBtn.disabled = false;
-        removeFromBoardBtn.innerHTML = removeIconSvg;
-      }
-    });
+         } catch (error) {
+            console.error('Ошибка удаления пина с доски:', error);
+         } finally {
+            removeFromBoardBtn.disabled = false;
+            removeFromBoardBtn.innerHTML = removeIconSvg;
+         }
+      });
 
     hideBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -225,10 +225,10 @@ export class PinCard {
     });
 
 
-    imgWrapper.append(imgPin, addBtn, hideBtn, removeFromBoardBtn, complainBtn);
-    pinText.append(authorText, descriptionPin);
-    pinInfo.append(avatar, pinText, moreBtn);
-    pin.append(imgWrapper, pinInfo, hashtagsPin);
+      imgWrapper.append(imgPin, addBtn, hideBtn, removeFromBoardBtn, complainBtn);
+      pinText.append(authorText, descriptionPin);
+      pinInfo.append(avatar, pinText, moreBtn);
+      pin.append(imgWrapper, pinInfo, hashtagsPin);
 
     return pin;
   }
