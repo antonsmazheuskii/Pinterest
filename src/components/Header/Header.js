@@ -3,17 +3,17 @@ import storage from '../../modules/storage/storage.js';
 import BoardDropdown from '../BoardDropdown/BoardDropdown.js';
 
 export class Header {
-  constructor() {
-    this.element = null;
-    this.render();
-    this.attachEvents();
-  }
+   constructor() {
+      this.element = null;
+      this.render();
+      this.attachEvents();
+   }
 
-  render() {
-    this.element = document.createElement('header');
-    this.element.className = 'app-header';
+   render() {
+      this.element = document.createElement('header');
+      this.element.className = 'app-header';
 
-    this.element.innerHTML = `
+      this.element.innerHTML = `
       <div class="header-container">
         <div class="logo">
           <h1 class="logo-link">PinterestClone</h1>
@@ -27,34 +27,41 @@ export class Header {
         </div>
         
         <div class="board-dropdown-container"></div>
+        <button class="show-hidden-btn">Скрытые пины</button>
       </div>
     `;
 
-    return this.element;
-  }
+      return this.element;
+   }
 
-  attachEvents() {
-    const logo = this.element.querySelector('.logo h1');
-    logo.addEventListener('click', (e) => {
-      e.preventDefault();
-      store.setState({ currentBoardId: null });
-      storage.saveCurrentBoard(null);
-    });
+   attachEvents() {
+      const logo = this.element.querySelector('.logo h1');
+      logo.addEventListener('click', (e) => {
+         e.preventDefault();
+         store.setState({ currentBoardId: null, showHiddenPins: false });
+         storage.saveCurrentBoard(null);
+      });
 
-    const searchInput = this.element.querySelector('.search-input');
-    let searchTimeout;
+      const searchInput = this.element.querySelector('.search-input');
+      let searchTimeout;
 
-    searchInput.addEventListener('input', (e) => {
-      clearTimeout(searchTimeout);
-      searchTimeout = setTimeout(() => {
-        store.setState({ searchQuery: e.target.value });
-      }, 300);
-    });
+      searchInput.addEventListener('input', (e) => {
+         clearTimeout(searchTimeout);
+         searchTimeout = setTimeout(() => {
+            store.setState({ searchQuery: e.target.value });
+         }, 300);
+      });
 
-    const dropdownContainer = this.element.querySelector('.board-dropdown-container');
-    if (dropdownContainer) {
-      dropdownContainer.innerHTML = '';
-      new BoardDropdown({ root: dropdownContainer });
-    }
-  }
+      const dropdownContainer = this.element.querySelector('.board-dropdown-container');
+      if (dropdownContainer) {
+         dropdownContainer.innerHTML = '';
+         new BoardDropdown({ root: dropdownContainer });
+      }
+      const hiddenBtn = this.element.querySelector('.show-hidden-btn');
+
+      hiddenBtn.addEventListener('click', () => {
+         store.setState({ showHiddenPins: true });
+      });
+
+   }
 }

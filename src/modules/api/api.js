@@ -6,146 +6,146 @@ const BASE_URL = 'https://699a3082377ac05ce28d6ef2.mockapi.io/pinterest-clone-ap
 //options - опции fetch (method, headers, body и т.д.)
 
 async function request(endpoint, options = {}) {
-  try {
-    const response = await fetch(`${BASE_URL}${endpoint}`, {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      ...options
-    });
+   try {
+      const response = await fetch(`${BASE_URL}${endpoint}`, {
+         headers: {
+            'Content-Type': 'application/json',
+         },
+         ...options
+      });
 
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
+      if (!response.ok) {
+         throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
-    return await response.json();
-  } catch (error) {
-    console.error('API Error:', error);
-    throw error;
-  }
+      return await response.json();
+   } catch (error) {
+      console.error('API Error:', error);
+      throw error;
+   }
 }
 
 //Получить пины с пагинацией: page - номер страницы, limit - сколько пинов на странице
 //Получить первые 20 пинов: const pins = await getPins(1, 20);
 //Получить следующие 20 пинов: const nextPins = await getPins(2, 20);
 export async function getPins(page = 1, limit = 20) {
-  return request(`/pins?page=${page}&limit=${limit}`);
+   return request(`/pins?page=${page}&limit=${limit}`);
 }
 
 //Получить один пин по ID
 export async function getPinById(pinId) {
-  return request(`/pins/${pinId}`);
+   return request(`/pins/${pinId}`);
 }
 
 //Создать новый пин
 export async function createPin(pinData) {
-  return request('/pins', {
-    method: 'POST',
-    body: JSON.stringify(pinData)
-  });
+   return request('/pins', {
+      method: 'POST',
+      body: JSON.stringify(pinData)
+   });
 }
 
 //Получить все доски
 export async function getBoards() {
-  return request('/boards');
+   return request('/boards');
 }
 
 //Получить одну доску по ID
 export async function getBoardById(boardId) {
-  return request(`/boards/${boardId}`);
+   return request(`/boards/${boardId}`);
 }
 
 //Создать новую доску
 export async function createBoard(boardName) {
-  const newBoard = {
-    name: boardName,
-    pinIds: []
-  };
+   const newBoard = {
+      name: boardName,
+      pinIds: []
+   };
 
-  return request('/boards', {
-    method: 'POST',
-    body: JSON.stringify(newBoard)
-  });
+   return request('/boards', {
+      method: 'POST',
+      body: JSON.stringify(newBoard)
+   });
 }
 
 //Добавить пин в доску
 // Добавить пин в доску (обновляет и доску, и пин)
 export async function addPinToBoard(pinId, boardId) {
-  try {
-    const board = await request(`/boards/${boardId}`);
-    console.log('Текущая доска:', board);
+   try {
+      const board = await request(`/boards/${boardId}`);
+      console.log('Текущая доска:', board);
 
-    const pin = await request(`/pins/${pinId}`);
-    console.log('Текущий пин:', pin);
+      const pin = await request(`/pins/${pinId}`);
+      console.log('Текущий пин:', pin);
 
-    let updatedBoard = board;
-    if (!board.pinIds.includes(pinId)) {
-      board.pinIds.push(pinId);
-      updatedBoard = await request(`/boards/${boardId}`, {
-        method: 'PUT',
-        body: JSON.stringify(board)
-      });
-    }
+      let updatedBoard = board;
+      if (!board.pinIds.includes(pinId)) {
+         board.pinIds.push(pinId);
+         updatedBoard = await request(`/boards/${boardId}`, {
+            method: 'PUT',
+            body: JSON.stringify(board)
+         });
+      }
 
-    let updatedPin = pin;
-    const currentBoardIds = pin.boardIds || [];
-    if (!currentBoardIds.includes(boardId)) {
-      pin.boardIds = [...currentBoardIds, boardId];
-      updatedPin = await request(`/pins/${pinId}`, {
-        method: 'PUT',
-        body: JSON.stringify(pin)
-      });
-    }
+      let updatedPin = pin;
+      const currentBoardIds = pin.boardIds || [];
+      if (!currentBoardIds.includes(boardId)) {
+         pin.boardIds = [...currentBoardIds, boardId];
+         updatedPin = await request(`/pins/${pinId}`, {
+            method: 'PUT',
+            body: JSON.stringify(pin)
+         });
+      }
 
-    return { board: updatedBoard, pin: updatedPin };
+      return { board: updatedBoard, pin: updatedPin };
 
-  } catch (error) {
-    console.error('Ошибка добавления пина в доску:', error);
-    throw error;
-  }
+   } catch (error) {
+      console.error('Ошибка добавления пина в доску:', error);
+      throw error;
+   }
 }
 
 //Удалить пин из доски
 export async function removePinFromBoard(pinId, boardId) {
-  const board = await request(`/boards/${boardId}`);
+   const board = await request(`/boards/${boardId}`);
 
-  board.pinIds = board.pinIds.filter(id => id !== pinId);
+   board.pinIds = board.pinIds.filter(id => id !== pinId);
 
-  return request(`/boards/${boardId}`, {
-    method: 'PUT',
-    body: JSON.stringify(board)
-  });
+   return request(`/boards/${boardId}`, {
+      method: 'PUT',
+      body: JSON.stringify(board)
+   });
 }
 
 // Отправить жалобу на пин
 export async function reportPin(pinId, reason, comment = '') {
-  return {
-    success: true,
-    message: 'Жалоба принята'
-  };
+   return {
+      success: true,
+      message: 'Жалоба принята'
+   };
 }
 
 //Проверить, работает ли API
 export async function healthCheck() {
-  try {
-    await request('/pins?page=1&limit=1');
-    return true;
-  } catch {
-    return false;
-  }
+   try {
+      await request('/pins?page=1&limit=1');
+      return true;
+   } catch {
+      return false;
+   }
 }
 
 // Обновить пин
 export async function updatePin(pinId, updatedData) {
-  return request(`/pins/${pinId}`, {
-    method: 'PUT',
-    body: JSON.stringify(updatedData)
-  });
+   return request(`/pins/${pinId}`, {
+      method: 'PUT',
+      body: JSON.stringify(updatedData)
+   });
 }
 
 //Получить пины из конкретной доски
 export async function getPinsByBoard(boardId) {
-  const board = await getBoardById(boardId);
-  const allPins = await getPins(1, 100);
-  return allPins.filter(pin => board.pinIds.includes(pin.id));
+   const board = await getBoardById(boardId);
+   const allPins = await getPins(1, 100);
+   return allPins.filter(pin => board.pinIds.includes(pin.id));
 }
